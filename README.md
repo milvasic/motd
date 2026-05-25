@@ -102,6 +102,10 @@ Downloads and runs the latest installer from GitHub, replacing the installed bin
 
 If optional tools are missing and the terminal is interactive, `motd` will offer to install them via `apt`.
 
+## Contributing
+
+Issues and pull requests are welcome. Please keep changes minimal and focused.
+
 ## License
 
 [MIT](LICENSE)
