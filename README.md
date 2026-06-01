@@ -33,12 +33,14 @@ This removes `motd` from `/usr/local/bin`.
 ```
 motd [show] [--full | -f]
 motd update
+motd completions <shell>
 ```
 
-| Command  | Description                                                              |
-| -------- | ------------------------------------------------------------------------ |
-| `show`   | Display the system dashboard (default — `motd` with no args runs `show`) |
-| `update` | Self-update `motd` to the latest version via its installer               |
+| Command                   | Description                                                              |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `show`                    | Display the system dashboard (default — `motd` with no args runs `show`) |
+| `update`                  | Self-update `motd` to the latest version via its installer               |
+| `completions bash\|zsh`   | Output a shell completion script for the given shell                     |
 
 Run `motd` with no arguments for the standard view. Pass `--full` (or `-f`) for the extended view.
 
@@ -89,6 +91,28 @@ motd update
 ```
 
 Downloads and runs the latest installer from GitHub, replacing the installed binary.
+
+### Shell completions
+
+`motd` can generate completion scripts for bash and zsh.
+
+**Bash** — add to `~/.bashrc`:
+
+```sh
+eval "$(motd completions bash)"
+```
+
+**Zsh** — add to `~/.zshrc`:
+
+```sh
+eval "$(motd completions zsh)"
+```
+
+Or install to a completions directory on your `$fpath`:
+
+```sh
+motd completions zsh > "${fpath[1]}/_motd"
+```
 
 ## Optional dependencies
 
