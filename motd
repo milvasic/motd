@@ -371,14 +371,14 @@ show() {
 
 } # end show
 
-# ── completions ──────────────────────────────────────────────────────────────
+# ── Completions ──────────────────────────────────────────────────────────────
 completions() {
 	local shell="${1:-}"
 	case "$shell" in
 	bash)
 		cat <<'BASH_COMPLETION'
 # motd bash completion
-_motd_completions() {
+_motd() {
 	local cur prev
 	COMPREPLY=()
 	cur="${COMP_WORDS[COMP_CWORD]}"
@@ -398,7 +398,7 @@ _motd_completions() {
 		;;
 	esac
 }
-complete -F _motd_completions motd
+complete -F _motd motd
 BASH_COMPLETION
 		;;
 	zsh)
