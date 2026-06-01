@@ -99,13 +99,13 @@ Downloads and runs the latest installer from GitHub, replacing the installed bin
 **Bash** — add to `~/.bashrc`:
 
 ```sh
-eval "$(motd completions bash)"
+source <(motd completions bash)
 ```
 
 **Zsh** — add to `~/.zshrc`:
 
 ```sh
-eval "$(motd completions zsh)"
+source <(motd completions zsh)
 ```
 
 Or install to a completions directory on your `$fpath`:
