@@ -36,23 +36,23 @@ motd update
 motd completions <shell>
 ```
 
-| Command                   | Description                                                              |
-| ------------------------- | ------------------------------------------------------------------------ |
-| `show`                    | Display the system dashboard (default — `motd` with no args runs `show`) |
-| `update`                  | Self-update `motd` to the latest version via its installer               |
-| `completions bash\|zsh`   | Output a shell completion script for the given shell                     |
+| Command                 | Description                                                              |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `show`                  | Display the system dashboard (default — `motd` with no args runs `show`) |
+| `update`                | Self-update `motd` to the latest version via its installer               |
+| `completions bash\|zsh` | Output a shell completion script for the given shell                     |
 
 Run `motd` with no arguments for the standard view. Pass `--full` (or `-f`) for the extended view.
 
 ### Standard output
 
-| Field           | Description                                                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Health          | OK or WARNING, with reasons (load/memory/disk/etc.)                                                                            |
-| Load avg        | 1m / 5m / 15m load averages with process count                                                                                 |
-| Memory          | Used vs total in GiB with percentage bar                                                                                       |
-| Disk            | Root filesystem used vs total with percentage bar                                                                              |
-| Uptime          | Human-readable uptime                                                                                                          |
+| Field           | Description                                                                                                                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Health          | OK or WARNING, with reasons (load/memory/disk/etc.)                                                                                                                                           |
+| Load avg        | 1m / 5m / 15m load averages with process count                                                                                                                                                |
+| Memory          | Used vs total in GiB with percentage bar                                                                                                                                                      |
+| Disk            | Root filesystem used vs total with percentage bar                                                                                                                                             |
+| Uptime          | Human-readable uptime                                                                                                                                                                         |
 | Pending updates | Available and security updates (ESM Apps excluded); reads `update-notifier` cache when present, otherwise falls back to `apt-get` (cached 3 hours). ESM counts are included in `--full` mode. |
 
 ### Full mode (`--full` / `-f`)
