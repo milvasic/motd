@@ -32,17 +32,28 @@ This removes `motd` from `/usr/local/bin`.
 
 ```
 motd [show] [--full | -f]
+motd install
 motd update
 motd completions <shell>
+motd version | --version | -v
+motd help | --help | -h
 ```
 
-| Command                 | Description                                                              |
-| ----------------------- | ------------------------------------------------------------------------ |
-| `show`                  | Display the system dashboard (default — `motd` with no args runs `show`) |
-| `update`                | Self-update `motd` to the latest version via its installer               |
-| `completions bash\|zsh` | Output a shell completion script for the given shell                     |
+| Command                      | Description                                                              |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `show`                       | Display the system dashboard (default — `motd` with no args runs `show`) |
+| `install`                    | Install optional tools (figlet, lm-sensors, curl) used by `--full` mode  |
+| `update`                     | Self-update `motd` to the latest version via its installer               |
+| `completions bash\|zsh`      | Output a shell completion script for the given shell                     |
+| `version`, `--version`, `-v` | Print the installed version                                              |
+| `help`, `--help`, `-h`       | Show usage help                                                          |
 
 Run `motd` with no arguments for the standard view. Pass `--full` (or `-f`) for the extended view.
+
+> **Note:** `motd install` installs _optional tools_ (figlet, lm-sensors, curl)
+> that `motd` uses for extra output. This is unrelated to `install.sh`, which
+> installs/updates/uninstalls the `motd` binary itself (see [Install](#install)
+> and [Uninstall](#uninstall) below).
 
 ### Standard output
 

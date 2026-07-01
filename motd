@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-VERSION="0.6.0"
+VERSION="0.6.1"
 
 # ── Help ──────────────────────────────────────────────────────────────────────
 help() {
@@ -39,7 +39,7 @@ Examples:
   motd --full               # Extended view
   motd update               # Self-update to latest version
 EOF
-	exit 1
+	exit "${1:-0}"
 }
 
 # ── Colors & logging ──────────────────────────────────────────────────────────
@@ -96,6 +96,7 @@ colorize() {
 show() {
 	# ── Arguments ─────────────────────────────────────────────────────────────
 	FULL_MODE=0
+	local _arg
 	for _arg in "$@"; do
 		case "$_arg" in
 		--full | -f)
@@ -170,11 +171,11 @@ show() {
 	if [ "$FULL_MODE" = "1" ] && command -v curl >/dev/null 2>&1; then
 		public_ip_cache_file=""
 		if [ -n "${XDG_CACHE_HOME:-}" ]; then
-			public_ip_cache_file="${XDG_CACHE_HOME}/motd-public-ip"
+			public_ip_cache_file="${XDG_CACHE_HOME}/motd/public-ip"
 		elif [ -n "${HOME:-}" ]; then
-			public_ip_cache_file="${HOME}/.cache/motd-public-ip"
+			public_ip_cache_file="${HOME}/.cache/motd/public-ip"
 		else
-			public_ip_cache_file="/tmp/motd-${USER:-$(id -u)}-public-ip"
+			public_ip_cache_file="/tmp/motd-${USER:-$(id -u)}/public-ip"
 		fi
 
 		public_ip_cache_dir=$(dirname "$public_ip_cache_file")
@@ -240,11 +241,11 @@ show() {
 		# Result is cached for 3 hours using the same TTL pattern as public IP.
 		_apt_cache_file=""
 		if [ -n "${XDG_CACHE_HOME:-}" ]; then
-			_apt_cache_file="${XDG_CACHE_HOME}/motd-apt-updates"
+			_apt_cache_file="${XDG_CACHE_HOME}/motd/apt-updates"
 		elif [ -n "${HOME:-}" ]; then
-			_apt_cache_file="${HOME}/.cache/motd-apt-updates"
+			_apt_cache_file="${HOME}/.cache/motd/apt-updates"
 		else
-			_apt_cache_file="/tmp/motd-${USER:-$(id -u)}-apt-updates"
+			_apt_cache_file="/tmp/motd-${USER:-$(id -u)}/apt-updates"
 		fi
 
 		_apt_cache_dir=$(dirname "$_apt_cache_file")
@@ -313,13 +314,14 @@ show() {
 	fi
 
 	# ── Utilities ────────────────────────────────────────────────────────────────
-	# bar <percent> — fixed-width progress bar, red when >= 80%
+	# bar <percent> — fixed-width progress bar, red when >= 90%
 	bar() {
+		local _pct _width _filled _i
 		_pct=$1
 		_width=10
 		_filled=$((_pct * _width / 100))
 		[ "$_filled" -gt "$_width" ] && _filled=$_width
-		[ "$_pct" -ge 80 ] && printf '%s' "$RED" || printf '%s' "$WHITE"
+		[ "$_pct" -ge 90 ] && printf '%s' "$RED" || printf '%s' "$WHITE"
 		printf '['
 		_i=0
 		while [ "$_i" -lt "$_filled" ]; do
@@ -456,23 +458,27 @@ ZSH_COMPLETION
 }
 
 # ── install ─────────────────────────────────────────────────────────────
-install() {
-	missing_pkgs=""
+install_tools() {
+	missing_pkgs=()
 	need_sensors_detect=0
-	command -v figlet >/dev/null 2>&1 || missing_pkgs="$missing_pkgs figlet"
+	command -v figlet >/dev/null 2>&1 || missing_pkgs+=("figlet")
 	command -v sensors >/dev/null 2>&1 || {
-		missing_pkgs="$missing_pkgs lm-sensors"
+		missing_pkgs+=("lm-sensors")
 		need_sensors_detect=1
 	}
-	command -v curl >/dev/null 2>&1 || missing_pkgs="$missing_pkgs curl"
+	command -v curl >/dev/null 2>&1 || missing_pkgs+=("curl")
 
-	if [ -n "$missing_pkgs" ]; then
-		printf "%sOptional tools not installed:%s %s\n" "$YELLOW" "$RESET" "$missing_pkgs"
-		printf "Install now? [y/N] "
-		read -r _answer </dev/tty
-		if [ "$_answer" = "y" ] || [ "$_answer" = "Y" ]; then
-			sudo apt install -y $missing_pkgs
-			[ "$need_sensors_detect" = "1" ] && sudo sensors-detect --auto
+	if [ "${#missing_pkgs[@]}" -gt 0 ]; then
+		printf "%sOptional tools not installed:%s %s\n" "$YELLOW" "$RESET" "${missing_pkgs[*]}"
+		if [ -r /dev/tty ]; then
+			printf "Install now? [y/N] "
+			read -r _answer </dev/tty
+			if [ "$_answer" = "y" ] || [ "$_answer" = "Y" ]; then
+				sudo apt install -y "${missing_pkgs[@]}"
+				[ "$need_sensors_detect" = "1" ] && sudo sensors-detect --auto
+			fi
+		else
+			printf "No controlling TTY; skipping interactive install.\n"
 		fi
 		printf "\n"
 	else
@@ -513,12 +519,12 @@ version | --version | -v)
 	shift
 	case "$COMMAND" in
 	show) show "$@" ;;
-	install) install ;;
+	install) install_tools ;;
 	update) update ;;
 	completions) completions "$@" ;;
 	*)
 		error "Unknown command: ${COMMAND}"
-		help
+		help 1
 		;;
 	esac
 	;;
