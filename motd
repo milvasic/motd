@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-VERSION="0.5.0"
+VERSION="0.6.0"
 
 # ── Help ──────────────────────────────────────────────────────────────────────
 help() {
@@ -16,7 +16,7 @@ Usage:
 
 Commands:
   show                      # Display the system dashboard (default)
-  ensure-tools              # Install optional tools (figlet, lm-sensors, curl)
+  install                   # Install optional tools (figlet, lm-sensors, curl)
   update                    # Update motd to the latest version
   completions <shell>       # Output shell completion script (bash or zsh)
   version, --version, -v    # Print version
@@ -73,7 +73,7 @@ ok() { printf "${GREEN}%s${RESET}\n" "$1"; }
 colorize_line() {
 	sed \
 		-e "s/\\(^\\|[^[:alnum:]_'-]\\)\\(motd\\)\\([^[:alnum:]_'-]\\|$\\)/\\1${GREEN}\\2${RESET}\\3/g" \
-		-e "s/\\(^\\|[^[:alnum:]_'-]\\)\\(show\\|ensure-tools\\|update\\|version\\|help\\|completions\\)\\([^[:alnum:]_'-]\\|$\\)/\\1${YELLOW}\\2${RESET}\\3/g" \
+		-e "s/\\(^\\|[^[:alnum:]_'-]\\)\\(show\\|install\\|update\\|version\\|help\\|completions\\)\\([^[:alnum:]_'-]\\|$\\)/\\1${YELLOW}\\2${RESET}\\3/g" \
 		-e "s/--[a-z][a-z-]*/${CYAN}&${RESET}/g" \
 		-e "s/\([ ,]\)\(-[a-z]\)/\\1${CYAN}\\2${RESET}/g"
 }
@@ -218,17 +218,21 @@ show() {
 	' /var/lib/update-notifier/updates-available)
 
 		if [ -n "$updates_total_count" ] && [ "$updates_total_count" -gt 0 ] 2>/dev/null; then
-			updates_total="${updates_total_count} updates available"
-			updates_security_count=$(awk -v full="$FULL_MODE" '
-			BEGIN { IGNORECASE=1 }
-			$0 ~ /^[[:space:]]*[0-9]+[[:space:]]/ && $0 ~ /security/ && (full == "1" || $0 !~ /ESM/) {
-				for (i = 1; i <= NF; i++) {
-					if ($i ~ /^[0-9]+$/) { print $i; exit }
+			dpkg_mtime=$(stat -c %Y /var/lib/dpkg/status 2>/dev/null) || dpkg_mtime=0
+			updates_mtime=$(stat -c %Y /var/lib/update-notifier/updates-available 2>/dev/null) || updates_mtime=0
+			if [ "$dpkg_mtime" -le "$updates_mtime" ]; then
+				updates_total="${updates_total_count} updates available"
+				updates_security_count=$(awk '
+				BEGIN { IGNORECASE=1 }
+				$0 ~ /^[[:space:]]*[0-9]+[[:space:]]/ && $0 ~ /security/ {
+					for (i = 1; i <= NF; i++) {
+						if ($i ~ /^[0-9]+$/) { print $i; exit }
+					}
 				}
-			}
-		' /var/lib/update-notifier/updates-available)
-			if [ -n "$updates_security_count" ] && [ "$updates_security_count" -gt 0 ] 2>/dev/null; then
-				updates_security="${updates_security_count} security updates"
+			' /var/lib/update-notifier/updates-available)
+				if [ -n "$updates_security_count" ] && [ "$updates_security_count" -gt 0 ] 2>/dev/null; then
+					updates_security="${updates_security_count} security updates"
+				fi
 			fi
 		fi
 	elif command -v apt-get >/dev/null 2>&1; then
@@ -385,7 +389,7 @@ _motd() {
 	prev="${COMP_WORDS[COMP_CWORD-1]}"
 
 	if [[ ${COMP_CWORD} -eq 1 ]]; then
-		COMPREPLY=( $(compgen -W "show ensure-tools update completions version help --full -f --version -v --help -h" -- "${cur}") )
+		COMPREPLY=( $(compgen -W "show install update completions version help --full -f --version -v --help -h" -- "${cur}") )
 		return 0
 	fi
 
@@ -409,7 +413,7 @@ _motd() {
 	local -a commands
 	commands=(
 		'show:Display the system dashboard'
-		'ensure-tools:Install optional tools (figlet, lm-sensors, curl)'
+		'install:Install optional tools (figlet, lm-sensors, curl)'
 		'update:Update motd to the latest version'
 		'completions:Output shell completion script'
 		'version:Print version'
@@ -451,8 +455,8 @@ ZSH_COMPLETION
 	esac
 }
 
-# ── ensure-tools ─────────────────────────────────────────────────────────────
-ensure_tools() {
+# ── install ─────────────────────────────────────────────────────────────
+install() {
 	missing_pkgs=""
 	need_sensors_detect=0
 	command -v figlet >/dev/null 2>&1 || missing_pkgs="$missing_pkgs figlet"
@@ -509,7 +513,7 @@ version | --version | -v)
 	shift
 	case "$COMMAND" in
 	show) show "$@" ;;
-	ensure-tools) ensure_tools ;;
+	install) install ;;
 	update) update ;;
 	completions) completions "$@" ;;
 	*)
